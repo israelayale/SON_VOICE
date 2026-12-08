@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,12 +12,11 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.ui.navigation.Screen
 import com.example.ui.theme.AccentBlue
-import com.example.ui.theme.AccentPurple
 import com.example.ui.theme.AccentGreen
+import com.example.ui.theme.AccentPurple
 import com.example.ui.theme.SurfaceNavy
 import com.example.viewmodel.AiTutorViewModel
 
@@ -35,13 +35,25 @@ fun HomeScreen(navController: NavController, viewModel: AiTutorViewModel) {
   val progress by viewModel.userProgress.collectAsState()
   val targetLang by viewModel.targetLanguage.collectAsState()
 
+  // Celebratory glowing animation for streak count
+  val infiniteTransition = rememberInfiniteTransition(label = "streak_glow")
+  val scale by infiniteTransition.animateFloat(
+    initialValue = 1f,
+    targetValue = 1.08f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(1000, easing = FastOutSlowInEasing),
+      repeatMode = RepeatMode.Reverse
+    ),
+    label = "scale"
+  )
+
   LazyColumn(
     modifier = Modifier
       .fillMaxSize()
       .padding(20.dp),
     verticalArrangement = Arrangement.spacedBy(20.dp)
   ) {
-    // Luxurious Header Banner
+    // Luxurious Header Banner with Glowing Streak
     item {
       Box(
         modifier = Modifier
@@ -72,17 +84,19 @@ fun HomeScreen(navController: NavController, viewModel: AiTutorViewModel) {
                 fontSize = 12.sp
               )
             }
+            // Celebratory Glowing Streak Badge
             Surface(
               shape = CircleShape,
-              color = Color.White.copy(alpha = 0.2f)
+              color = Color.White.copy(alpha = 0.3f),
+              modifier = Modifier.scale(scale)
             ) {
               Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
               ) {
-                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(18.dp))
-                Text(text = "${progress.streakDays} Day Streak", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(20.dp))
+                Text(text = "${progress.streakDays} Day Streak 🔥", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
               }
             }
           }
@@ -96,8 +110,8 @@ fun HomeScreen(navController: NavController, viewModel: AiTutorViewModel) {
           )
 
           Text(
-            text = "Your AI Tutor SON is ready to practice $targetLang with speech & live feedback.",
-            color = Color.White.copy(alpha = 0.9f),
+            text = "Daily goal achieved! Your AI Tutor SON is ready to practice $targetLang.",
+            color = Color.White.copy(alpha = 0.95f),
             fontSize = 14.sp
           )
 
