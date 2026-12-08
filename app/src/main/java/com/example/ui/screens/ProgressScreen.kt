@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.AccentBlue
+import com.example.ui.theme.AccentGreen
 import com.example.ui.theme.AccentPurple
 import com.example.ui.theme.SurfaceNavy
 import com.example.viewmodel.AiTutorViewModel
@@ -33,71 +34,112 @@ fun ProgressScreen(viewModel: AiTutorViewModel) {
   LazyColumn(
     modifier = Modifier
       .fillMaxSize()
-      .padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp)
+      .padding(20.dp),
+    verticalArrangement = Arrangement.spacedBy(20.dp)
   ) {
     item {
       Text(
-        text = "Student Progress Dashboard",
+        text = "Learning Progress",
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold
       )
       Text(
-        text = "Track your learning milestones, streaks, and achievements.",
+        text = "Visualizing your streak, completed lessons, and vocabulary milestones.",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 14.sp
       )
     }
 
-    // Top Stats Cards
+    // Circular Progress Gauges Row
     item {
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
       ) {
+        // Streak Gauge
         Card(
           modifier = Modifier.weight(1f),
           colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-          shape = RoundedCornerShape(16.dp)
+          shape = RoundedCornerShape(20.dp)
         ) {
           Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
           ) {
-            Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(32.dp))
-            Text(text = "${progress.streakDays}", fontWeight = FontWeight.Bold, fontSize = 24.sp)
-            Text(text = "Streak Days", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier.size(72.dp)
+            ) {
+              CircularProgressIndicator(
+                progress = { (progress.streakDays / 10f).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxSize(),
+                color = Color(0xFFFBBF24),
+                trackColor = SurfaceNavy.copy(alpha = 0.5f),
+                strokeWidth = 8.dp,
+              )
+              Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(28.dp))
+            }
+            Text(text = "${progress.streakDays} Days", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(text = "Daily Streak", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
           }
         }
+
+        // Lessons Gauge
         Card(
           modifier = Modifier.weight(1f),
           colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-          shape = RoundedCornerShape(16.dp)
+          shape = RoundedCornerShape(20.dp)
         ) {
           Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
           ) {
-            Icon(Icons.Default.Mic, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(32.dp))
-            Text(text = "${progress.minutesPracticed}", fontWeight = FontWeight.Bold, fontSize = 24.sp)
-            Text(text = "Minutes Spoken", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier.size(72.dp)
+            ) {
+              CircularProgressIndicator(
+                progress = { (progress.completedLessons.size / 10f).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxSize(),
+                color = AccentBlue,
+                trackColor = SurfaceNavy.copy(alpha = 0.5f),
+                strokeWidth = 8.dp,
+              )
+              Icon(Icons.Default.School, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(28.dp))
+            }
+            Text(text = "${progress.completedLessons.size} / 10", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(text = "Lessons Done", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
           }
         }
+
+        // Vocabulary Gauge
         Card(
           modifier = Modifier.weight(1f),
           colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-          shape = RoundedCornerShape(16.dp)
+          shape = RoundedCornerShape(20.dp)
         ) {
           Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
           ) {
-            Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = AccentPurple, modifier = Modifier.size(32.dp))
-            Text(text = "${progress.vocabularyCount}", fontWeight = FontWeight.Bold, fontSize = 24.sp)
-            Text(text = "Vocabulary", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier.size(72.dp)
+            ) {
+              CircularProgressIndicator(
+                progress = { (progress.vocabularyCount / 50f).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxSize(),
+                color = AccentPurple,
+                trackColor = SurfaceNavy.copy(alpha = 0.5f),
+                strokeWidth = 8.dp,
+              )
+              Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = AccentPurple, modifier = Modifier.size(28.dp))
+            }
+            Text(text = "${progress.vocabularyCount}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(text = "Vocabulary", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
           }
         }
       }
@@ -108,15 +150,15 @@ fun ProgressScreen(viewModel: AiTutorViewModel) {
       Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp)
       ) {
         Column(
-          modifier = Modifier.padding(20.dp),
-          verticalArrangement = Arrangement.spacedBy(12.dp)
+          modifier = Modifier.padding(24.dp),
+          verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-          Text(text = "Weekly Activity", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-          Text(text = "Consistent daily practice yields the fastest language fluency improvement.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-          Spacer(modifier = Modifier.height(8.dp))
+          Text(text = "Weekly Activity Consistency", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+          Text(text = "Consistent daily speaking practice accelerates language fluency.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+          Spacer(modifier = Modifier.height(4.dp))
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -124,20 +166,20 @@ fun ProgressScreen(viewModel: AiTutorViewModel) {
             listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEachIndexed { index, day ->
               Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
               ) {
                 Box(
                   modifier = Modifier
-                    .size(32.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
-                    .background(if (index < 5) AccentBlue else SurfaceNavy.copy(alpha = 0.5f)),
+                    .background(if (index < 5) AccentGreen else SurfaceNavy.copy(alpha = 0.6f)),
                   contentAlignment = Alignment.Center
                 ) {
                   if (index < 5) {
-                    Icon(Icons.Default.School, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.School, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                   }
                 }
-                Text(text = day, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = day, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
               }
             }
           }
@@ -145,20 +187,20 @@ fun ProgressScreen(viewModel: AiTutorViewModel) {
       }
     }
 
-    // Completed Lessons List
+    // Completed Modules List
     item {
       Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp)
       ) {
         Column(
-          modifier = Modifier.padding(20.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp)
+          modifier = Modifier.padding(24.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-          Text(text = "Completed Modules (${progress.completedLessons.size})", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+          Text(text = "Completed Modules (${progress.completedLessons.size})", fontWeight = FontWeight.Bold, fontSize = 18.sp)
           if (progress.completedLessons.isEmpty()) {
-            Text(text = "No lessons completed yet. Head over to the Lessons tab and start learning!", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Text(text = "No lessons completed yet. Explore the Lessons tab and complete your first module!", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
           } else {
             progress.completedLessons.forEach { lessonId ->
               Row(
@@ -166,12 +208,12 @@ fun ProgressScreen(viewModel: AiTutorViewModel) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
               ) {
-                Text(text = "Lesson ID: $lessonId", fontSize = 14.sp)
+                Text(text = "Lesson ID: $lessonId", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Surface(
-                  shape = RoundedCornerShape(6.dp),
-                  color = AccentBlue.copy(alpha = 0.2f)
+                  shape = RoundedCornerShape(8.dp),
+                  color = AccentGreen.copy(alpha = 0.2f)
                 ) {
-                  Text(text = "Completed", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = AccentBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                  Text(text = "Completed", modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), color = AccentGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
               }
             }

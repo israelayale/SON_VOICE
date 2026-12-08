@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -28,7 +29,10 @@ fun LessonsScreen(viewModel: AiTutorViewModel) {
   val progress by viewModel.userProgress.collectAsState()
   val targetLang by viewModel.targetLanguage.collectAsState()
 
-  val lessons = LessonRepository.getLessons().filter { it.language.equals(targetLang, ignoreCase = true) }
+  var selectedCategory by remember { mutableStateOf(targetLang) }
+  val languages = listOf("English", "Afaan Oromoo", "Amharic")
+
+  val lessons = LessonRepository.getLessons().filter { it.language.equals(selectedCategory, ignoreCase = true) }
   var selectedLesson by remember { mutableStateOf<Lesson?>(null) }
 
   if (selectedLesson != null) {
@@ -46,59 +50,90 @@ fun LessonsScreen(viewModel: AiTutorViewModel) {
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .padding(16.dp),
+      .padding(20.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
   ) {
     Text(
-      text = "$targetLang Lessons",
+      text = "Lesson Library",
       style = MaterialTheme.typography.headlineMedium,
       fontWeight = FontWeight.Bold
     )
     Text(
-      text = "Curated learning modules designed by AI Tutor SON.",
+      text = "Select a language category and explore structured learning modules.",
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       fontSize = 14.sp
     )
 
+    // Language Category Tabs
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+      languages.forEach { lang ->
+        val selected = selectedCategory == lang
+        FilterChip(
+          selected = selected,
+          onClick = {
+            selectedCategory = lang
+            viewModel.setTargetLanguage(lang)
+          },
+          label = { Text(lang, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
+          modifier = Modifier.weight(1f)
+        )
+      }
+    }
+
+    Spacer(modifier = Modifier.height(4.dp))
+
+    // Lessons List
     LazyColumn(
       modifier = Modifier.fillMaxSize(),
-      verticalArrangement = Arrangement.spacedBy(12.dp)
+      verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
       items(lessons) { lesson ->
         val completed = progress.completedLessons.contains(lesson.id)
         Card(
           modifier = Modifier.fillMaxWidth(),
           colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-          shape = RoundedCornerShape(16.dp),
+          shape = RoundedCornerShape(20.dp),
           onClick = { selectedLesson = lesson }
         ) {
           Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
           ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(
-                  shape = RoundedCornerShape(6.dp),
+                  shape = RoundedCornerShape(8.dp),
                   color = AccentBlue.copy(alpha = 0.2f)
                 ) {
-                  Text(text = lesson.level, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), color = AccentBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                  Text(text = lesson.level, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), color = AccentBlue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 Surface(
-                  shape = RoundedCornerShape(6.dp),
+                  shape = RoundedCornerShape(8.dp),
                   color = Color.White.copy(alpha = 0.1f)
                 ) {
-                  Text(text = lesson.category, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 11.sp)
+                  Text(text = lesson.category, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), fontSize = 11.sp)
                 }
               }
               Text(text = lesson.title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
               Text(text = lesson.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, maxLines = 2)
             }
+            Spacer(modifier = Modifier.width(12.dp))
             if (completed) {
-              Icon(Icons.Default.CheckCircle, contentDescription = "Completed", tint = AccentGreen, modifier = Modifier.size(28.dp))
+              Icon(Icons.Default.CheckCircle, contentDescription = "Completed", tint = AccentGreen, modifier = Modifier.size(32.dp))
             } else {
-              Icon(Icons.Default.School, contentDescription = "Start Lesson", tint = AccentBlue, modifier = Modifier.size(28.dp))
+              Surface(
+                shape = CircleShape,
+                color = AccentBlue.copy(alpha = 0.2f),
+                modifier = Modifier.size(40.dp)
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(Icons.Default.School, contentDescription = "Start Lesson", tint = AccentBlue, modifier = Modifier.size(20.dp))
+                }
+              }
             }
           }
         }
@@ -120,10 +155,10 @@ fun LessonDetailDialog(
     text = {
       Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
         Text(text = lesson.description, fontSize = 14.sp)
-        Divider()
+        Divider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(text = "Explanation", fontWeight = FontWeight.Bold, color = AccentBlue, fontSize = 13.sp)
         Text(text = lesson.content, fontSize = 13.sp)
         Text(text = "Example", fontWeight = FontWeight.Bold, color = AccentBlue, fontSize = 13.sp)

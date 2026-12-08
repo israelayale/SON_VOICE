@@ -1,9 +1,6 @@
 package com.example.ui.screens
 
 import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +30,8 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 
+val SurfaceNavyLight = Color(0xFF334155)
+
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun PracticeScreen(viewModel: AiTutorViewModel) {
@@ -44,7 +43,7 @@ fun PracticeScreen(viewModel: AiTutorViewModel) {
   var inputMessage by remember { mutableStateOf("") }
   var isMicMuted by remember { mutableStateOf(false) }
   var isCamOn by remember { mutableStateOf(true) }
-  var isSpeakerOn by remember { mutableStateOf(true) }
+  var isPaused by remember { mutableStateOf(false) }
 
   val listState = rememberLazyListState()
 
@@ -60,250 +59,340 @@ fun PracticeScreen(viewModel: AiTutorViewModel) {
     }
   }
 
-  Column(
+  Row(
     modifier = Modifier
       .fillMaxSize()
-      .padding(12.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp)
+      .background(Color(0xFF070F24))
+      .padding(16.dp),
+    horizontalArrangement = Arrangement.spacedBy(16.dp)
   ) {
-    // Top Video Call Grid (SON AI Tutor & Student)
-    Row(
+    // Left / Center Main Workspace (Video Panels + Controls + Input)
+    Column(
       modifier = Modifier
-        .fillMaxWidth()
-        .height(180.dp),
-      horizontalArrangement = Arrangement.spacedBy(12.dp)
+        .weight(1f)
+        .fillMaxHeight(),
+      verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-      // 1. SON AI Tutor Panel
-      Card(
-        modifier = Modifier
-          .weight(1f)
-          .fillMaxHeight(),
-        colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-        shape = RoundedCornerShape(20.dp)
-      ) {
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(
-              Brush.verticalGradient(
-                colors = listOf(AccentBlue.copy(alpha = 0.3f), SurfaceNavy)
-              )
-            )
-            .padding(12.dp),
-          contentAlignment = Alignment.Center
-        ) {
-          Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-          ) {
-            Box(
-              modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(AccentBlue),
-              contentAlignment = Alignment.Center
-            ) {
-              Icon(Icons.Default.SmartToy, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "SON (AI Tutor)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-              Box(
-                modifier = Modifier
-                  .size(8.dp)
-                  .clip(CircleShape)
-                  .background(AccentGreen)
-              )
-              Text(text = "Speaking ($targetLang)", color = AccentGreen, fontSize = 11.sp)
-            }
-          }
-        }
-      }
-
-      // 2. Student Panel
-      Card(
-        modifier = Modifier
-          .weight(1f)
-          .fillMaxHeight(),
-        colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-        shape = RoundedCornerShape(20.dp)
-      ) {
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(
-              Brush.verticalGradient(
-                colors = listOf(AccentPurple.copy(alpha = 0.3f), SurfaceNavy)
-              )
-            )
-            .padding(12.dp),
-          contentAlignment = Alignment.Center
-        ) {
-          Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-          ) {
-            Box(
-              modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(AccentPurple),
-              contentAlignment = Alignment.Center
-            ) {
-              Icon(Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "You (Student)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(
-              text = if (isMicMuted) "Mic Muted" else "Mic Active",
-              color = if (isMicMuted) MaterialTheme.colorScheme.error else AccentGreen,
-              fontSize = 11.sp
-            )
-          }
-        }
-      }
-    }
-
-    // AI Feedback Compact Card
-    Card(
-      modifier = Modifier.fillMaxWidth(),
-      colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-      shape = RoundedCornerShape(12.dp)
-    ) {
+      // Top Subtitle Banner
       Row(
-        modifier = Modifier.padding(12.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
       ) {
-        Column(modifier = Modifier.weight(1f)) {
-          Text(text = "AI Feedback & Tips", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = AccentBlue)
-          Text(text = feedback.encouragement, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Surface(
-          shape = CircleShape,
-          color = AccentGreen.copy(alpha = 0.2f)
-        ) {
-          Text(
-            text = "${feedback.grammarScore}%",
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            color = AccentGreen,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp
-          )
+        Text(
+          text = "Learn with SON. Speak with Confidence!",
+          color = Color.White,
+          fontWeight = FontWeight.SemiBold,
+          fontSize = 16.sp
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = SurfaceNavy
+          ) {
+            Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+              Text(text = "$targetLang", color = Color.White, fontSize = 13.sp)
+              Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = Color.White)
+            }
+          }
+          Surface(
+            shape = CircleShape,
+            color = SurfaceNavy
+          ) {
+            Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(AccentGreen))
+              Text(text = "Student", color = Color.White, fontSize = 13.sp)
+              Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = Color.White)
+            }
+          }
         }
       }
-    }
 
-    // Live Conversation Transcript
-    Card(
-      modifier = Modifier
-        .weight(1f)
-        .fillMaxWidth(),
-      colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-      shape = RoundedCornerShape(20.dp)
-    ) {
-      LazyColumn(
-        state = listState,
+      // Two Large Video Panels Side-by-Side
+      Row(
         modifier = Modifier
-          .fillMaxSize()
-          .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+          .fillMaxWidth()
+          .weight(1.2f),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
       ) {
-        items(messages) { msg ->
-          val isUser = msg.sender == MessageSender.USER
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
-          ) {
-            Surface(
-              shape = RoundedCornerShape(16.dp),
-              color = if (isUser) AccentBlue else SurfaceNavy.copy(alpha = 0.8f),
-              modifier = Modifier.widthIn(max = 280.dp)
-            ) {
-              Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                  text = if (isUser) "You" else "SON",
-                  fontWeight = FontWeight.Bold,
-                  fontSize = 11.sp,
-                  color = if (isUser) Color.White.copy(alpha = 0.8f) else AccentBlue
+        // 1. SON AI Tutor Video Panel
+        Card(
+          modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+          colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
+          shape = RoundedCornerShape(24.dp)
+        ) {
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .background(
+                Brush.verticalGradient(
+                  colors = listOf(AccentBlue.copy(alpha = 0.4f), Color(0xFF0F172A))
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+              )
+              .padding(16.dp)
+          ) {
+            // Top badges
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically
+            ) {
+              Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = AccentBlue
+              ) {
                 Text(
-                  text = msg.text,
+                  text = "SON AI Tutor",
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                   color = Color.White,
-                  fontSize = 14.sp
+                  fontWeight = FontWeight.Bold,
+                  fontSize = 12.sp
+                )
+              }
+              Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Black.copy(alpha = 0.4f)
+              ) {
+                Row(
+                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                  Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(AccentGreen))
+                  Text(text = "Online", color = Color.White, fontSize = 11.sp)
+                }
+              }
+            }
+
+            // Center Avatar / Video Simulator
+            Box(
+              modifier = Modifier.fillMaxSize(),
+              contentAlignment = Alignment.Center
+            ) {
+              Box(
+                modifier = Modifier
+                  .size(90.dp)
+                  .clip(CircleShape)
+                  .background(AccentBlue.copy(alpha = 0.8f)),
+                contentAlignment = Alignment.Center
+              ) {
+                Icon(Icons.Default.SmartToy, contentDescription = null, tint = Color.White, modifier = Modifier.size(50.dp))
+              }
+            }
+
+            // Bottom Speech Caption Subtitle
+            Surface(
+              modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth(),
+              shape = RoundedCornerShape(16.dp),
+              color = Color.Black.copy(alpha = 0.6f)
+            ) {
+              Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+              ) {
+                Icon(Icons.Default.VolumeUp, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(20.dp))
+                Text(
+                  text = messages.lastOrNull { it.sender == MessageSender.SON }?.text ?: "Hello! How can I help you today?",
+                  color = Color.White,
+                  fontSize = 13.sp,
+                  maxLines = 1
                 )
               }
             }
           }
         }
-      }
-    }
 
-    // Bottom Controls & Input Bar
-    Column(
-      modifier = Modifier.fillMaxWidth(),
-      verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-      // Call Control Buttons
+        // 2. Student Video Panel
+        Card(
+          modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+          colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
+          shape = RoundedCornerShape(24.dp)
+        ) {
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .background(
+                Brush.verticalGradient(
+                  colors = listOf(AccentPurple.copy(alpha = 0.4f), Color(0xFF0F172A))
+                )
+              )
+              .padding(16.dp)
+          ) {
+            // Top badges
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically
+            ) {
+              Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Black.copy(alpha = 0.4f)
+              ) {
+                Text(
+                  text = "You",
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                  color = Color.White,
+                  fontWeight = FontWeight.Bold,
+                  fontSize = 12.sp
+                )
+              }
+              Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Black.copy(alpha = 0.4f)
+              ) {
+                Row(
+                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                  Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(if (isCamOn) AccentGreen else Color.Red))
+                  Text(text = if (isCamOn) "Camera On" else "Camera Off", color = Color.White, fontSize = 11.sp)
+                }
+              }
+            }
+
+            // Center Student Avatar
+            Box(
+              modifier = Modifier.fillMaxSize(),
+              contentAlignment = Alignment.Center
+            ) {
+              Box(
+                modifier = Modifier
+                  .size(90.dp)
+                  .clip(CircleShape)
+                  .background(AccentPurple.copy(alpha = 0.8f)),
+                contentAlignment = Alignment.Center
+              ) {
+                Icon(Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(50.dp))
+              }
+            }
+
+            // Bottom Overlay Controls on Video
+            Row(
+              modifier = Modifier.align(Alignment.BottomCenter),
+              horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+              IconButton(
+                onClick = { isMicMuted = !isMicMuted },
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.5f))
+              ) {
+                Icon(if (isMicMuted) Icons.Default.MicOff else Icons.Default.Mic, contentDescription = null, tint = Color.White)
+              }
+              IconButton(
+                onClick = { isCamOn = !isCamOn },
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.5f))
+              ) {
+                Icon(if (isCamOn) Icons.Default.Videocam else Icons.Default.VideocamOff, contentDescription = null, tint = Color.White)
+              }
+            }
+          }
+        }
+      }
+
+      // Bottom Control Bar
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
+        shape = RoundedCornerShape(20.dp)
+      ) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.AccessTime, contentDescription = null, tint = AccentBlue)
+            Column {
+              Text(text = "00:02:15", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+              Text(text = "Session Time", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            }
+          }
+
+          Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(
+              onClick = { isMicMuted = !isMicMuted },
+              colors = ButtonDefaults.buttonColors(containerColor = AccentGreen),
+              shape = RoundedCornerShape(14.dp)
+            ) {
+              Icon(if (isMicMuted) Icons.Default.MicOff else Icons.Default.Mic, contentDescription = null, tint = Color.White)
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(text = if (isMicMuted) "Mic Off" else "Mic On", color = Color.White)
+            }
+
+            Button(
+              onClick = { isCamOn = !isCamOn },
+              colors = ButtonDefaults.buttonColors(containerColor = AccentGreen),
+              shape = RoundedCornerShape(14.dp)
+            ) {
+              Icon(Icons.Default.Videocam, contentDescription = null, tint = Color.White)
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(text = "Camera On", color = Color.White)
+            }
+
+            Button(
+              onClick = { isPaused = !isPaused },
+              colors = ButtonDefaults.buttonColors(containerColor = SurfaceNavyLight),
+              shape = RoundedCornerShape(14.dp)
+            ) {
+              Icon(Icons.Default.Pause, contentDescription = null, tint = Color.White)
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(text = if (isPaused) "Resume" else "Pause", color = Color.White)
+            }
+
+            Button(
+              onClick = { /* End session */ },
+              colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+              shape = RoundedCornerShape(14.dp)
+            ) {
+              Icon(Icons.Default.CallEnd, contentDescription = null, tint = Color.White)
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(text = "End Session", color = Color.White)
+            }
+          }
+        }
+      }
+
+      // Bottom Speak & Type Bar
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceEvenly
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
       ) {
-        IconButton(
-          onClick = { isMicMuted = !isMicMuted },
-          colors = IconButtonDefaults.iconButtonColors(
-            containerColor = if (isMicMuted) MaterialTheme.colorScheme.errorContainer else SurfaceNavy
-          )
+        Button(
+          onClick = { /* Voice input trigger */ },
+          modifier = Modifier.height(52.dp),
+          colors = ButtonDefaults.buttonColors(containerColor = AccentPurple),
+          shape = RoundedCornerShape(26.dp)
         ) {
-          Icon(
-            if (isMicMuted) Icons.Default.MicOff else Icons.Default.Mic,
-            contentDescription = "Toggle Mic"
-          )
+          Icon(Icons.Default.Mic, contentDescription = null, tint = Color.White)
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(text = "Speak (Voice Input)", color = Color.White, fontWeight = FontWeight.Bold)
         }
-        IconButton(
-          onClick = { isCamOn = !isCamOn },
-          colors = IconButtonDefaults.iconButtonColors(containerColor = SurfaceNavy)
-        ) {
-          Icon(
-            if (isCamOn) Icons.Default.Videocam else Icons.Default.VideocamOff,
-            contentDescription = "Toggle Camera"
-          )
-        }
-        IconButton(
-          onClick = { isSpeakerOn = !isSpeakerOn },
-          colors = IconButtonDefaults.iconButtonColors(containerColor = SurfaceNavy)
-        ) {
-          Icon(
-            if (isSpeakerOn) Icons.Default.VolumeUp else Icons.Default.VolumeMute,
-            contentDescription = "Toggle Speaker"
-          )
-        }
-        IconButton(
-          onClick = { /* End session action */ },
-          colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.error)
-        ) {
-          Icon(Icons.Default.CallEnd, contentDescription = "End Session", tint = Color.White)
-        }
-      }
 
-      // Text Input Bar
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-      ) {
         OutlinedTextField(
           value = inputMessage,
           onValueChange = { inputMessage = it },
-          placeholder = { Text("Type to SON in $targetLang...") },
+          placeholder = { Text("Type your message here...") },
           modifier = Modifier.weight(1f),
-          shape = RoundedCornerShape(24.dp),
-          singleLine = true
+          shape = RoundedCornerShape(26.dp),
+          singleLine = true,
+          colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = SurfaceNavy,
+            unfocusedContainerColor = SurfaceNavy,
+            focusedBorderColor = AccentBlue,
+            unfocusedBorderColor = Color.Transparent
+          )
         )
+
         IconButton(
           onClick = {
             if (inputMessage.isNotBlank()) {
@@ -311,9 +400,143 @@ fun PracticeScreen(viewModel: AiTutorViewModel) {
               inputMessage = ""
             }
           },
-          colors = IconButtonDefaults.iconButtonColors(containerColor = AccentBlue)
+          modifier = Modifier
+            .size(52.dp)
+            .clip(CircleShape)
+            .background(AccentBlue)
         ) {
           Icon(Icons.Default.Send, contentDescription = "Send", tint = Color.White)
+        }
+      }
+    }
+
+    // Right Sidebar (AI Feedback, Session Goals, Live Transcript, Vocabulary Suggestions)
+    Column(
+      modifier = Modifier
+        .width(320.dp)
+        .fillMaxHeight(),
+      verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+      // 1. AI Feedback
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
+        shape = RoundedCornerShape(20.dp)
+      ) {
+        Column(
+          modifier = Modifier.padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.Lightbulb, contentDescription = null, tint = Color(0xFFFBBF24))
+            Text(text = "AI Feedback", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+          }
+          Text(text = "✓ Good pronunciation!", fontSize = 13.sp, color = Color.White)
+          Text(text = "✓ Use more vocabulary!", fontSize = 13.sp, color = Color.White)
+          Text(text = "✓ Try longer sentences.", fontSize = 13.sp, color = Color.White)
+        }
+      }
+
+      // 2. Session Goals
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
+        shape = RoundedCornerShape(20.dp)
+      ) {
+        Column(
+          modifier = Modifier.padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              Icon(Icons.Default.TrackChanges, contentDescription = null, tint = AccentBlue)
+              Text(text = "Session Goals", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            }
+            Text(text = "3 / 4", color = AccentBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+          }
+          LinearProgressIndicator(
+            progress = { 0.75f },
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(6.dp)
+              .clip(RoundedCornerShape(3.dp)),
+            color = AccentBlue,
+            trackColor = SurfaceNavy.copy(alpha = 0.5f)
+          )
+          Text(text = "✓ Practice speaking", fontSize = 12.sp, color = Color.White)
+          Text(text = "✓ Improve grammar", fontSize = 12.sp, color = Color.White)
+          Text(text = "○ Learn new words", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text(text = "○ Build confidence", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+      }
+
+      // 3. Live Transcript
+      Card(
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f),
+        colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
+        shape = RoundedCornerShape(20.dp)
+      ) {
+        Column(
+          modifier = Modifier.padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.Chat, contentDescription = null, tint = AccentPurple)
+            Text(text = "Live Transcript", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+          }
+          LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+          ) {
+            items(messages) { msg ->
+              val isUser = msg.sender == MessageSender.USER
+              Text(
+                text = "${if (isUser) "You" else "SON"}: ${msg.text}",
+                fontSize = 12.sp,
+                color = if (isUser) AccentBlue else Color.White
+              )
+            }
+          }
+        }
+      }
+
+      // 4. Vocabulary Suggestions
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
+        shape = RoundedCornerShape(20.dp)
+      ) {
+        Column(
+          modifier = Modifier.padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.MenuBook, contentDescription = null, tint = AccentGreen)
+            Text(text = "Vocabulary Suggestions", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+          }
+          Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("conversation", "practice", "improve").forEach { word ->
+              Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = AccentBlue.copy(alpha = 0.2f)
+              ) {
+                Text(
+                  text = word,
+                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                  color = AccentBlue,
+                  fontSize = 11.sp,
+                  fontWeight = FontWeight.SemiBold
+                )
+              }
+            }
+          }
         }
       }
     }

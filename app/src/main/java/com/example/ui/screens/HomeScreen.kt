@@ -26,6 +26,7 @@ import androidx.navigation.NavController
 import com.example.ui.navigation.Screen
 import com.example.ui.theme.AccentBlue
 import com.example.ui.theme.AccentPurple
+import com.example.ui.theme.AccentGreen
 import com.example.ui.theme.SurfaceNavy
 import com.example.viewmodel.AiTutorViewModel
 
@@ -37,34 +38,40 @@ fun HomeScreen(navController: NavController, viewModel: AiTutorViewModel) {
   LazyColumn(
     modifier = Modifier
       .fillMaxSize()
-      .padding(16.dp),
+      .padding(20.dp),
     verticalArrangement = Arrangement.spacedBy(20.dp)
   ) {
-    // Header Banner
+    // Luxurious Header Banner
     item {
       Box(
         modifier = Modifier
           .fillMaxWidth()
-          .clip(RoundedCornerShape(24.dp))
+          .clip(RoundedCornerShape(28.dp))
           .background(
-            Brush.horizontalGradient(
+            Brush.linearGradient(
               colors = listOf(AccentBlue, AccentPurple)
             )
           )
-          .padding(24.dp)
+          .padding(28.dp)
       ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
           ) {
-            Text(
-              text = "SON VOICE",
-              color = Color.White,
-              fontWeight = FontWeight.Bold,
-              fontSize = 22.sp
-            )
+            Surface(
+              shape = RoundedCornerShape(10.dp),
+              color = Color.White.copy(alpha = 0.25f)
+            ) {
+              Text(
+                text = "SON VOICE AI",
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp
+              )
+            }
             Surface(
               shape = CircleShape,
               color = Color.White.copy(alpha = 0.2f)
@@ -72,43 +79,48 @@ fun HomeScreen(navController: NavController, viewModel: AiTutorViewModel) {
               Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
               ) {
-                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(16.dp))
-                Text(text = "${progress.streakDays} Days", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(18.dp))
+                Text(text = "${progress.streakDays} Day Streak", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
               }
             }
           }
-          Spacer(modifier = Modifier.height(8.dp))
+
           Text(
-            text = "Hello, ${progress.userName}!",
+            text = "Welcome back,\n${progress.userName}!",
             color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = 26.sp
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 28.sp,
+            lineHeight = 34.sp
           )
+
           Text(
-            text = "Your AI Tutor SON is ready to practice $targetLang with you today.",
+            text = "Your AI Tutor SON is ready to practice $targetLang with speech & live feedback.",
             color = Color.White.copy(alpha = 0.9f),
             fontSize = 14.sp
           )
-          Spacer(modifier = Modifier.height(12.dp))
+
+          Spacer(modifier = Modifier.height(8.dp))
+
           Button(
             onClick = { navController.navigate(Screen.Practice.route) },
             colors = ButtonDefaults.buttonColors(containerColor = Color.White),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(16.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp)
           ) {
-            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentBlue)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Start AI Live Session", color = AccentBlue, fontWeight = FontWeight.Bold)
+            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(text = "Start AI Video & Voice Session", color = AccentBlue, fontWeight = FontWeight.Bold, fontSize = 15.sp)
           }
         }
       }
     }
 
-    // Language Selector Quick Row
+    // Language Selector Section
     item {
       Text(
-        text = "Select Practice Language",
+        text = "Select Target Language",
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold
       )
@@ -122,14 +134,14 @@ fun HomeScreen(navController: NavController, viewModel: AiTutorViewModel) {
           FilterChip(
             selected = selected,
             onClick = { viewModel.setTargetLanguage(lang) },
-            label = { Text(lang) },
+            label = { Text(lang, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
             modifier = Modifier.weight(1f)
           )
         }
       }
     }
 
-    // Daily Stats
+    // Statistics Grid
     item {
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -138,52 +150,77 @@ fun HomeScreen(navController: NavController, viewModel: AiTutorViewModel) {
         Card(
           modifier = Modifier.weight(1f),
           colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-          shape = RoundedCornerShape(16.dp)
+          shape = RoundedCornerShape(20.dp)
         ) {
           Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
           ) {
-            Icon(Icons.Default.School, contentDescription = null, tint = AccentBlue)
-            Text(text = "${progress.completedLessons.size} Lessons", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-            Text(text = "Completed", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Surface(
+              shape = CircleShape,
+              color = AccentBlue.copy(alpha = 0.2f),
+              modifier = Modifier.size(40.dp)
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.School, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(22.dp))
+              }
+            }
+            Text(text = "${progress.completedLessons.size}", fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+            Text(text = "Completed Lessons", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
           }
         }
+
         Card(
           modifier = Modifier.weight(1f),
           colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-          shape = RoundedCornerShape(16.dp)
+          shape = RoundedCornerShape(20.dp)
         ) {
           Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
           ) {
-            Icon(Icons.Default.Mic, contentDescription = null, tint = AccentPurple)
-            Text(text = "${progress.minutesPracticed} mins", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-            Text(text = "Speaking Time", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Surface(
+              shape = CircleShape,
+              color = AccentPurple.copy(alpha = 0.2f),
+              modifier = Modifier.size(40.dp)
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Mic, contentDescription = null, tint = AccentPurple, modifier = Modifier.size(22.dp))
+              }
+            }
+            Text(text = "${progress.minutesPracticed}m", fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+            Text(text = "Speaking Practice", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
           }
         }
       }
     }
 
-    // Quick Jump to Practice & Lessons
+    // Explore Lessons Card
     item {
       Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = SurfaceNavy),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         onClick = { navController.navigate(Screen.Lessons.route) }
       ) {
         Row(
-          modifier = Modifier.padding(20.dp),
+          modifier = Modifier.padding(24.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween
         ) {
-          Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(text = "Explore Learning Modules", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text(text = "Grammar, Vocabulary & Conversation for $targetLang", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Text(text = "Interactive grammar, vocabulary & conversation lessons for $targetLang", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
           }
-          Icon(Icons.Default.School, contentDescription = null, tint = AccentBlue)
+          Surface(
+            shape = CircleShape,
+            color = AccentGreen.copy(alpha = 0.2f),
+            modifier = Modifier.size(44.dp)
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Icon(Icons.Default.School, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(22.dp))
+            }
+          }
         }
       }
     }
