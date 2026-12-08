@@ -1,0 +1,6 @@
+{
+  "name": "Son Voice",
+  "description": "Intelligent Multilingual AI Language Learning Platform with AI Tutor SON for English, Afaan Oromoo, and Amharic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
